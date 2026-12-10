@@ -1,40 +1,30 @@
-
 import cv2
 
-print("Starting camera...")
+# Replace this with your actual camera RTSP URL
+RTSP_URL = "http://10.1.119.246:8080/stream.jpg"
 
-# Use macOS native camera interface
-camera = cv2.VideoCapture(0, cv2.CAP_AVFOUNDATION)
-
-# Set camera resolution
-camera.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
-camera.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
+# Connect to IP camera
+camera = cv2.VideoCapture(RTSP_URL)
 
 if not camera.isOpened():
-    print("ERROR: Camera cannot be opened.")
+    print("Cannot connect to IP camera.")
     exit()
 
-print("Camera opened successfully!")
+print("IP Camera connected successfully!")
 
 while True:
     success, frame = camera.read()
 
-    if not success or frame is None:
-        print("ERROR: Cannot receive camera frames.")
+    if not success:
+        print("Cannot receive video frame.")
         break
 
-    # Mirror the camera image
-    frame = cv2.flip(frame, 1)
+    cv2.imshow("IP Camera Live Feed", frame)
 
-    # Display the camera
-    cv2.imshow("Motorcycle Helmet Detection - Camera Test", frame)
-
-    key = cv2.waitKey(1)
-
-    if key == ord("q"):
+    if cv2.waitKey(1) & 0xFF == ord("q"):
         break
 
 camera.release()
 cv2.destroyAllWindows()
 
-print("Camera stopped.")
+print("Camera disconnected.")
